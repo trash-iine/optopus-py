@@ -1,5 +1,5 @@
 ---
-source_sha256: 58c223c1500a
+source_sha256: 32e280a34540
 ---
 
 # インストール
@@ -26,7 +26,7 @@ $ pip install https://github.com/trash-iine/optopus-py/releases/download/v0.1.0/
 ```
 
 別のバージョンを入れるには、`v0.1.0` とファイル名中のバージョンを目的のタグに置き換えます。拡張は
-安定 ABI (abi3) を対象にしているので、1 プラットフォームにつき 1 つの wheel で CPython 3.9 以降を
+安定 ABI (abi3) を対象にしているので、1 プラットフォームにつき 1 つの wheel で CPython 3.10 以降を
 すべてカバーします。Python のマイナーバージョンを合わせる必要はありません。
 
 (install-from-source)=
@@ -45,7 +45,7 @@ $ pip install git+https://github.com/trash-iine/optopus-py.git
 $ pip install git+https://github.com/trash-iine/optopus-py.git@v0.1.0
 ```
 
-必要なもの: [Python](https://www.python.org) ≥ 3.9 と [Rust ツールチェーン](https://rustup.rs)
+必要なもの: [Python](https://www.python.org) ≥ 3.10 と [Rust ツールチェーン](https://rustup.rs)
 (rustc ≥ 1.88)。pip がリポジトリを clone し、同梱の `optopus` サブモジュールを自動で取得して、
 maturin で拡張をビルドします。追加の手順はありません。
 
@@ -54,7 +54,7 @@ maturin で拡張をビルドします。追加の手順はありません。
 (prerequisites)=
 ## 前提条件
 
-- [Python](https://www.python.org) ≥ 3.9
+- [Python](https://www.python.org) ≥ 3.10
 - [uv](https://github.com/astral-sh/uv) — Python の環境と依存関係の管理ツール
 - [Rust ツールチェーン](https://rustup.rs) (`cargo`、`rustc`) — 拡張のコンパイルに必要
 

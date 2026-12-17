@@ -1,5 +1,5 @@
 ---
-source_sha256: f7a0e0e9f78a
+source_sha256: a2c34f3b4fc9
 ---
 
 # optopus ドキュメント
@@ -21,7 +21,7 @@ source_sha256: f7a0e0e9f78a
 pip install git+https://github.com/trash-iine/optopus-py.git
 ```
 
-これはソースから拡張モジュールをビルドするため、Python ≥ 3.9 と
+これはソースから拡張モジュールをビルドするため、Python ≥ 3.10 と
 [Rust ツールチェーン](https://rustup.rs) (rustc ≥ 1.88) が必要です。Linux x86_64 と macOS には
 ビルド済みの wheel があり、Rust なしでインストールできます。そのコマンド、バージョンの固定方法、
 開発環境の構築は[インストール](installation.md)にあります。

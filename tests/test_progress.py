@@ -1,5 +1,7 @@
 """on_improvement: the callback a run reports its improvements to while it runs."""
 
+import itertools
+
 import pytest
 
 import optopus
@@ -72,7 +74,7 @@ def test_improvements_reach_the_callback_while_the_run_goes_on(case):
         mine = [c for c in calls if c[0] == report.runs.index(run)]
         assert mine, "every run reports at least its first improvement"
         objectives = [objective for _, _, objective in mine]
-        for before, after in zip(objectives, objectives[1:]):
+        for before, after in itertools.pairwise(objectives):
             assert after > before if higher_is_better else after < before
         elapsed = [t for _, t, _ in mine]
         assert elapsed == sorted(elapsed)

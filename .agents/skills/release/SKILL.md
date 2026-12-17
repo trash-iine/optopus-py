@@ -31,7 +31,7 @@ git switch -c release/v0.2.0
 uv run invoke set-version 0.2.0
 ```
 
-`set-version` rewrites all five files: `Cargo.toml`'s `[package] version` (`pyproject.toml` is `dynamic = ["version"]` and reads it from there), the `## Unreleased` heading into `## 0.2.0 (today)`, and every wheel URL and `@vX.Y.Z` pin in `README.md` and both editions of `installation.md`. Do not hand-edit those filenames — `release.yml` pins `MACOSX_DEPLOYMENT_TARGET` precisely so they stay predictable, and one wrong character is a 404 rather than a test failure.
+`set-version` rewrites all five files: `Cargo.toml`'s `[package] version` (`pyproject.toml` is `dynamic = ["version"]` and reads it from there), the `## Unreleased` heading into `## 0.2.0 (today)`, and every wheel URL and `@vX.Y.Z` pin in `README.md` and both editions of `installation.md`. A wheel's CPython tag (`cp310`) follows pyo3's `abi3-pyXY` feature in `Cargo.toml`, so raising the minimum Python renames the next release's wheels and `set-version` moves the URLs with it. Do not hand-edit those filenames — `release.yml` pins `MACOSX_DEPLOYMENT_TARGET` precisely so they stay predictable, and one wrong character is a 404 rather than a test failure.
 
 Then read the dated changelog entry as a user would. This is the last cheap moment to fix a wrong claim: each breaking change should say what a reader has to do differently.
 

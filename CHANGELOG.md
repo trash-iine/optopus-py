@@ -264,6 +264,9 @@ entries below are breaking; see **Changed** and **Removed**.
 
 ### Removed
 
+- **Python 3.9.** The minimum is now CPython 3.10, and wheels from the next release are tagged
+  `cp310-abi3`. CPython 3.9 reached its end of life in October 2025, and the CI runners no
+  longer ship it (ADR 0013). Upgrade to Python 3.10 or later, or stay on `v0.1.0`.
 - **`num_colors=` of `GraphColoring.from_edges`, `from_graph` and `load_file`.** optopus
   (`76f181b`) fixes the palette at `max_degree + 1`, which always admits a proper coloring, and
   no longer lets a caller set it. Drop the argument; `num_colors()` still reads the palette

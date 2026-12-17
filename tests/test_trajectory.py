@@ -1,5 +1,6 @@
 """RunResult.trajectory: the improvements of the best solution over a run."""
 
+import itertools
 import math
 
 import pytest
@@ -90,9 +91,9 @@ def test_trajectory_records_every_improvement_of_the_best(case):
         if not points:
             continue
         objectives = [run.initial_objective] + [objective for _, _, objective in points]
-        for before, after in zip(objectives, objectives[1:]):
+        for before, after in itertools.pairwise(objectives):
             assert after > before if higher_is_better else after < before
-        for (t0, i0, _), (t1, i1, _) in zip(points, points[1:]):
+        for (t0, i0, _), (t1, i1, _) in itertools.pairwise(points):
             assert t0 <= t1
             assert i0 <= i1
         elapsed, iteration, objective = points[-1]

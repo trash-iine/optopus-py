@@ -1,5 +1,6 @@
 """What ParallelTempering and ReinforcementLearningSearch report about themselves."""
 
+import itertools
 import math
 
 import pytest
@@ -20,7 +21,7 @@ def test_parallel_tempering_reports_its_ladder_and_exchanges():
         assert run.betas[0] == pytest.approx(0.1)
         assert run.betas[-1] == pytest.approx(5.0)
         # A geometric ladder: every neighboring pair has the same ratio.
-        ratios = [b / a for a, b in zip(run.betas, run.betas[1:])]
+        ratios = [b / a for a, b in itertools.pairwise(run.betas)]
         assert all(r == pytest.approx(ratios[0]) for r in ratios)
         assert 0.0 <= run.exchange_acceptance <= 1.0
         assert run.policy_weights is None

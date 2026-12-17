@@ -401,7 +401,7 @@ def test_bls_from_parts_runs_on_a_python_problem(with_distance):
 
             def distance(self, a, b):
                 distances.append(1)
-                return sum(x != y for x, y in zip(a, b))
+                return sum(x != y for x, y in zip(a, b, strict=True))
 
     bls = optopus.BreakoutLocalSearch.from_parts(
         descent=optopus.LocalSearch("Flip", stop(100)),

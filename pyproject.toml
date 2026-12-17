@@ -7,7 +7,7 @@ build-backend = "maturin"
 name = "optopus"
 description = "Python bindings for the optopus combinatorial optimization library"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 authors = [{ name = "Trash-iine" }]
@@ -29,7 +29,6 @@ classifiers = [
     "Programming Language :: Rust",
     "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
@@ -49,7 +48,7 @@ Issues = "https://github.com/trash-iine/optopus-py/issues"
 module-name = "optopus"
 features = ["pyo3/extension-module"]
 
-# The runtime wheel targets Python >=3.9 (abi3), but the docs toolchain
+# The runtime wheel targets Python >=3.10 (abi3), but the docs toolchain
 # (sphinx 8.x) requires >=3.11. Development happens on a modern interpreter, so
 # resolve the dev environment for >=3.11 only.
 [tool.uv]
