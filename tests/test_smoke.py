@@ -772,10 +772,9 @@ def test_graph_coloring_tabu_search(neighbor):
     assert len(report.runs[0].solution) == 5
 
 
-def test_graph_coloring_derives_and_overrides_the_palette():
+def test_graph_coloring_derives_the_palette():
     # A 5-cycle is 2-regular, so max_degree + 1 is 3.
     assert optopus.GraphColoring.from_edges(CYCLE5).num_colors() == 3
-    assert optopus.GraphColoring.from_edges(CYCLE5, num_colors=5).num_colors() == 5
     assert optopus.GraphColoring.from_graph(optopus.Graph.from_edges(CYCLE5)).num_colors() == 3
 
 
@@ -938,10 +937,6 @@ def test_same_seed_reproduces_report():
                 constraints=[([([0, 3], 1.0)], "Clamp", (0.0, 1.0), 1.0)],
             ),
             id="formula-clamp-out-of-range",
-        ),
-        pytest.param(
-            lambda: optopus.GraphColoring.from_edges(TRIANGLE, num_colors=0),
-            id="graph-coloring-no-colors",
         ),
         pytest.param(lambda: optopus.Sat.from_clauses(2, [[1, 3]]), id="sat-literal-too-large"),
         pytest.param(lambda: optopus.Sat.from_clauses(2, [[-3]]), id="sat-negated-too-large"),

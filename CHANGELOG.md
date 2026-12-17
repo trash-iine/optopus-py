@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 
-Tracks optopus up to `8de6180`, which reworked large parts of the library's public API. Several
+Tracks optopus up to `76f181b`, which reworked large parts of the library's public API. Several
 entries below are breaking; see **Changed** and **Removed**.
 
 ### Added
@@ -210,7 +210,14 @@ entries below are breaking; see **Changed** and **Removed**.
 - Wheels are built with the release settings optopus measured, fat LTO and a single codegen
   unit, which the binding had never applied. `TabuSearch` runs about 1.9x faster on a
   2000-vertex MaxCut; the other heuristics measured gain little.
-- Updated the vendored optopus to `8de6180`, then to `594f473`, and later to `1314a94`.
+- Updated the vendored optopus to `8de6180`, then to `594f473`, and later to `1314a94` and
+  `76f181b`.
+- A `Vrp` search ranks solutions by their constraint violation first and their cost second,
+  each compared within a relative tolerance of `1e-8`, so a solution that violates less is
+  better whatever it costs and rounding never counts as an improvement. The objective it
+  reports is still the cost plus the weighted violation. Seeded runs on an instance where the
+  penalty weight let a cheaper infeasible solution win may end elsewhere. Follows optopus
+  (`76f181b`).
 - `BinPacking`'s `"Relocate"` neighborhood also moves an item that shares its bin into a new bin
   of its own, so a tight packing still has a move. `SimulatedAnnealing` and
   `LateAcceptanceHillClimbing` used to stop early once the packing got that tight. Runs on
@@ -257,6 +264,10 @@ entries below are breaking; see **Changed** and **Removed**.
 
 ### Removed
 
+- **`num_colors=` of `GraphColoring.from_edges`, `from_graph` and `load_file`.** optopus
+  (`76f181b`) fixes the palette at `max_degree + 1`, which always admits a proper coloring, and
+  no longer lets a caller set it. Drop the argument; `num_colors()` still reads the palette
+  size. A check whether `k` colors suffice can no longer be run by shrinking the palette.
 - **`TspWithCoordinates`, renamed to `Tsp`.** optopus renamed the problem when it gained
   non-Euclidean distances, and the binding follows without keeping an alias. Rename the call;
   nothing else about the class changed.
@@ -266,6 +277,9 @@ entries below are breaking; see **Changed** and **Removed**.
 
 ### Fixed
 
+- `Qubo.load_file` raises `ValueError` for an entry whose index is above the header's `N`,
+  instead of growing the problem to hold it, as `Graph.load_file` does for a vertex. Fixed in
+  optopus (`76f181b`).
 - A run that a heuristic could not continue ended silently: `run` returned the numbers of the
   search so far as if it had finished, and the later runs went ahead. It now raises
   `RuntimeError` with optopus's message, such as `SimulatedAnnealing` or

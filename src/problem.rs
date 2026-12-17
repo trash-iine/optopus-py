@@ -1425,8 +1425,9 @@ impl BinPacking {
 /// (``num_vertices + 1``) high enough that removing any one conflict always beats saving a
 /// color -- so the global optimum is a proper coloring with the fewest colors.
 ///
-/// A solution is encoded as a ``list[int]`` of length *number of vertices*, holding each
-/// vertex's color in ``[0, num_colors)``.
+/// The palette has ``max_degree + 1`` colors, enough for a proper coloring to exist by
+/// Brooks' theorem. A solution is encoded as a ``list[int]`` of length *number of vertices*,
+/// holding each vertex's color in ``[0, num_colors)``.
 ///
 /// ``RunResult.best_objective`` reports ``colors_used + penalty_weight * conflicts``, so a
 /// value below ``num_vertices + 1`` means the coloring is proper and the value is the number
@@ -1443,35 +1444,24 @@ impl GraphColoring {
     /// Args:
     ///     edges (list[tuple[int, int, float]]): Edges as ``(u, v, weight)``. Weights are
     ///         ignored; coloring is unweighted.
-    ///     num_colors (int | None): Palette size. Defaults to None, which uses
-    ///         ``max_degree + 1`` -- enough for a proper coloring to exist by Brooks' theorem.
     ///
     /// Returns:
     ///     GraphColoring: A new problem instance.
-    ///
-    /// Raises:
-    ///     ValueError: If ``num_colors`` is 0.
     #[staticmethod]
-    #[pyo3(signature = (edges, num_colors=None))]
-    fn from_edges(edges: Vec<(usize, usize, f32)>, num_colors: Option<usize>) -> PyResult<Self> {
-        Self::build(Graph::from_edges(edges), num_colors)
+    fn from_edges(edges: Vec<(usize, usize, f32)>) -> Self {
+        Self::build(Graph::from_edges(edges))
     }
 
     /// Build a Graph Coloring instance from a :class:`Graph`.
     ///
     /// Args:
     ///     graph (Graph): The graph to color.
-    ///     num_colors (int | None): Palette size. Defaults to None (``max_degree + 1``).
     ///
     /// Returns:
     ///     GraphColoring: A new problem instance.
-    ///
-    /// Raises:
-    ///     ValueError: If ``num_colors`` is 0.
     #[staticmethod]
-    #[pyo3(signature = (graph, num_colors=None))]
-    fn from_graph(graph: &PyGraph, num_colors: Option<usize>) -> PyResult<Self> {
-        Self::build(graph.inner.clone(), num_colors)
+    fn from_graph(graph: &PyGraph) -> Self {
+        Self::build(graph.inner.clone())
     }
 
     /// Read a Graph Coloring instance from an edge-list file.
@@ -1481,7 +1471,6 @@ impl GraphColoring {
     ///
     /// Args:
     ///     path (str): Path to the instance file.
-    ///     num_colors (int | None): Palette size. Defaults to None (``max_degree + 1``).
     ///
     /// Returns:
     ///     GraphColoring: The loaded problem instance.
@@ -1489,24 +1478,23 @@ impl GraphColoring {
     /// Raises:
     ///     OSError: If the file cannot be opened, such as ``FileNotFoundError`` when it does
     ///         not exist.
-    ///     ValueError: If the file does not parse, or ``num_colors`` is 0.
+    ///     ValueError: If the file does not parse.
     #[staticmethod]
-    #[pyo3(signature = (path, num_colors=None))]
-    fn load_file(path: &str, num_colors: Option<usize>) -> PyResult<Self> {
+    fn load_file(path: &str) -> PyResult<Self> {
         check_readable(path)?;
-        Self::build(Graph::load_file(path).map_err(input_error)?, num_colors)
+        Ok(Self::build(Graph::load_file(path).map_err(input_error)?))
     }
 
     /// The underlying graph, as a copy.
     fn graph(&self) -> PyGraph {
         PyGraph {
-            inner: self.inner.graph.clone(),
+            inner: self.inner.graph().clone(),
         }
     }
 
     /// Palette size: the number of colors a solution may use.
     fn num_colors(&self) -> usize {
-        self.inner.k
+        self.inner.k()
     }
 
     /// The penalty charged per conflicting edge.
@@ -1530,17 +1518,17 @@ impl GraphColoring {
         py: Python<'py>,
         colors: Vec<usize>,
     ) -> PyResult<Bound<'py, PyDict>> {
-        let n = self.inner.graph.num_vertices();
+        let n = self.inner.graph().num_vertices();
         if colors.len() != n {
             return Err(PyValueError::new_err(format!(
                 "'colors' must have one entry per vertex ({n}), got {}",
                 colors.len()
             )));
         }
-        if let Some(bad) = colors.iter().find(|&&c| c >= self.inner.k) {
+        if let Some(bad) = colors.iter().find(|&&c| c >= self.inner.k()) {
             return Err(PyValueError::new_err(format!(
                 "color {bad} is outside the palette of {} colors",
-                self.inner.k
+                self.inner.k()
             )));
         }
         let solution = self
@@ -1557,23 +1545,19 @@ impl GraphColoring {
     fn __repr__(&self) -> String {
         format!(
             "GraphColoring(num_vertices={}, num_edges={}, num_colors={})",
-            self.inner.graph.num_vertices(),
-            self.inner.graph.num_edges(),
-            self.inner.k
+            self.inner.graph().num_vertices(),
+            self.inner.graph().num_edges(),
+            self.inner.k()
         )
     }
 }
 
 impl GraphColoring {
-    /// Shared by both factories: upstream derives the palette from the max degree, and a
-    /// caller-supplied size overrides it.
-    fn build(graph: Graph, num_colors: Option<usize>) -> PyResult<Self> {
-        let mut inner = OptGraphColoring::new(graph);
-        if let Some(k) = num_colors {
-            check_at_least("num_colors", k, 1)?;
-            inner.k = k;
+    /// Shared by the factories: upstream derives the palette from the max degree.
+    fn build(graph: Graph) -> Self {
+        Self {
+            inner: OptGraphColoring::new(graph),
         }
-        Ok(Self { inner })
     }
 }
 

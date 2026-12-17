@@ -67,10 +67,9 @@ def test_vertex_cover_load_file(tmp_path):
     assert sum(report.runs[0].solution) == 2
 
 
-@pytest.mark.parametrize(("num_colors", "expected"), [(None, 3), (5, 5)])
-def test_graph_coloring_load_file(tmp_path, num_colors, expected):
-    gc = optopus.GraphColoring.load_file(write(tmp_path, TRIANGLE_FILE), num_colors=num_colors)
-    assert gc.num_colors() == expected
+def test_graph_coloring_load_file(tmp_path):
+    gc = optopus.GraphColoring.load_file(write(tmp_path, TRIANGLE_FILE))
+    assert gc.num_colors() == 3
     assert gc.graph().num_edges() == 3
 
 
@@ -104,6 +103,7 @@ def test_job_shop_load_file(tmp_path):
         (optopus.MaxCut.load_file, "3 1\na b c\n"),
         (optopus.VertexCover.load_file, ""),
         (optopus.GraphColoring.load_file, "3 1\n1 9 1\n"),
+        (optopus.Qubo.load_file, "2 1\n1 3 1\n"),
         (optopus.Sat.load_file, "p cnf 2 1\n1 5 0\n"),
         (optopus.Sat.load_file, "1 2 0\n"),
         (optopus.JobShopScheduling.load_file, "2 2\n0 3 5 2\n1 4 0 1\n"),

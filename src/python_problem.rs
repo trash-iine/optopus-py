@@ -51,7 +51,10 @@ use optopus::prelude::{
     EnabledTabu, Evaluable, Evaluate, Heuristic, MoveToNeighbor, ProblemTrait, SearchState,
     StopCondition,
 };
-use optopus::trait_defs::{Branchable, Crossover, Distance, IntAssignment, SubProblemExtractable};
+use optopus::trait_defs::{
+    Branchable, Crossover, Distance, IntAssignment, RankKeys, Rankable, SubProblemExtractable,
+    is_better_after_move, is_better_by_objective,
+};
 use optopus::trait_defs::{LocalRepair, Ruinable};
 use pyo3::call::PyCallArgs;
 use pyo3::exceptions::{PyTypeError, PyValueError};
@@ -527,6 +530,19 @@ impl Evaluate for PySolution {
     }
 }
 
+/// A Python problem has one objective, so its solutions rank by it.
+impl Rankable for PySolution {
+    fn is_better_than(&self, other: &Self) -> bool {
+        is_better_by_objective(self, other)
+    }
+}
+
+impl RankKeys<1> for PySolution {
+    fn rank_keys(&self) -> [f64; 1] {
+        [self.evaluate().minimized()]
+    }
+}
+
 impl Distance for PySolution {
     fn distance(&self, other: &Self) -> usize {
         self.shared
@@ -594,6 +610,19 @@ impl<const K: usize> Clone for PyMove<K> {
 impl<const K: usize> Evaluate for PyMove<K> {
     fn evaluate(&self) -> Evaluable<f64> {
         evaluable(self.minimize, self.delta)
+    }
+}
+
+/// A move ranks by the change it makes to the objective, the one key of a [`PySolution`].
+impl<const K: usize> Rankable for PyMove<K> {
+    fn is_better_than(&self, other: &Self) -> bool {
+        is_better_by_objective(self, other)
+    }
+}
+
+impl<const K: usize> RankKeys<1> for PyMove<K> {
+    fn rank_keys(&self) -> [f64; 1] {
+        [self.evaluate().minimized()]
     }
 }
 
@@ -747,8 +776,7 @@ impl<const K: usize> MoveToNeighbor<PyProblem> for PyMove<K> {
         src: &PySolution,
         other: &PySolution,
     ) -> bool {
-        self.evaluate()
-            .improves_over(src.evaluate(), other.evaluate())
+        is_better_after_move(self, src, other)
     }
 
     fn tabu_policy(&self) -> Option<&dyn EnabledTabu> {

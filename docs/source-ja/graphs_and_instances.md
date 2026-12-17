@@ -1,5 +1,5 @@
 ---
-source_sha256: aee1f33ee74f
+source_sha256: 87d6f9e2e44c
 ---
 
 # グラフとテスト用インスタンス
@@ -65,7 +65,7 @@ g = optopus.Graph.erdos_renyi(200, 0.05, seed=42).with_random_weights((1, 10), s
 
 mc = optopus.MaxCut.from_graph(g)
 vc = optopus.VertexCover.from_graph(g)
-gc = optopus.GraphColoring.from_graph(g, num_colors=8)
+gc = optopus.GraphColoring.from_graph(g)
 print(mc)  # MaxCut(num_vertices=200, num_edges=1017)
 ```
 
