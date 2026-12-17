@@ -21,7 +21,7 @@ $ pip install https://github.com/trash-iine/optopus-py/releases/download/v0.1.0/
 ```
 
 For another version, replace `v0.1.0` and the version in the filename with the tag you want. The
-extension targets the stable ABI (abi3), so a single wheel per platform covers CPython 3.9+ — no
+extension targets the stable ABI (abi3), so a single wheel per platform covers CPython 3.10+ — no
 need to match your Python minor version.
 
 ## Install from source
@@ -39,7 +39,7 @@ To pin a specific tag or commit:
 $ pip install git+https://github.com/trash-iine/optopus-py.git@v0.1.0
 ```
 
-Requirements: [Python](https://www.python.org) ≥ 3.9 and a [Rust toolchain](https://rustup.rs)
+Requirements: [Python](https://www.python.org) ≥ 3.10 and a [Rust toolchain](https://rustup.rs)
 (rustc ≥ 1.88). pip clones the repository, fetches the vendored `optopus` submodule
 automatically, and builds the extension via maturin — no extra steps needed.
 
@@ -47,7 +47,7 @@ The rest of this page covers setting up a development environment from a clone.
 
 ## Prerequisites
 
-- [Python](https://www.python.org) ≥ 3.9
+- [Python](https://www.python.org) ≥ 3.10
 - [uv](https://github.com/astral-sh/uv) — Python environment and dependency manager
 - [Rust toolchain](https://rustup.rs) (`cargo`, `rustc`) — required to compile the extension
 

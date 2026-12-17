@@ -35,7 +35,7 @@ jobs:
       - uses: astral-sh/setup-uv@v9.0.0
         with:
           enable-cache: true
-          # The wheel targets Python >=3.9 (abi3), but the docs toolchain needs
+          # The wheel targets Python >=3.10 (abi3), but the docs toolchain needs
           # >=3.11 -- see `[tool.uv] environments` in pyproject.toml.
           python-version: "3.13"
       - uses: dtolnay/rust-toolchain@stable

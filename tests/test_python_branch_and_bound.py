@@ -14,8 +14,8 @@ PENALTY = 10.0
 
 
 def score(x):
-    over = max(0, sum(w * v for w, v in zip(WEIGHTS, x)) - CAPACITY)
-    return sum(v * xi for v, xi in zip(VALUES, x)) - PENALTY * over
+    over = max(0, sum(w * v for w, v in zip(WEIGHTS, x, strict=True)) - CAPACITY)
+    return sum(v * xi for v, xi in zip(VALUES, x, strict=True)) - PENALTY * over
 
 
 OPTIMUM = max(score(x) for x in itertools.product([0, 1], repeat=len(VALUES)))
@@ -23,7 +23,7 @@ OPTIMUM = max(score(x) for x in itertools.product([0, 1], repeat=len(VALUES)))
 
 def upper_bound(ranges):
     """Every item at its upper end, capacity ignored: no packing in the ranges does better."""
-    return float(sum(v * hi for v, (_, hi) in zip(VALUES, ranges)))
+    return float(sum(v * hi for v, (_, hi) in zip(VALUES, ranges, strict=True)))
 
 
 class Flip:

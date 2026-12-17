@@ -22,8 +22,9 @@ import json
 import math
 import statistics
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 # Per-run fields that are deterministic given the core, the heuristic and the seed.
 EXACT_FIELDS = (
@@ -128,7 +129,7 @@ def compare_exact(py: dict, rs: dict, rel_tol: float) -> bool:
         print(f"run count differs: python={len(py['runs'])} rust={len(rs['runs'])}")
         return False
     ok = True
-    for i, (p, r) in enumerate(zip(py["runs"], rs["runs"])):
+    for i, (p, r) in enumerate(zip(py["runs"], rs["runs"], strict=True)):
         diffs = [f for f in EXACT_FIELDS if not _same(p[f], r[f], rel_tol)]
         ok &= not diffs
         if diffs:

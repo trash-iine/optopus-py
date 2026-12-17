@@ -38,6 +38,26 @@ CI_CHECKS = (
 URL_FILES = ("README.md", "docs/source/installation.md", "docs/source-ja/installation.md")
 
 
+def wheel_tag():
+    """The CPython tag of the wheels, "cp310" for pyo3's abi3-py310 feature in Cargo.toml."""
+    match = re.search(r'"abi3-py(\d)(\d+)"', (ROOT / "Cargo.toml").read_text())
+    if not match:
+        sys.exit("error: no abi3-pyXY feature of pyo3 in Cargo.toml")
+    return f"cp{match[1]}{match[2]}"
+
+
+def retarget_urls(text, old, new, tag):
+    """Move the tags, wheel filenames and the sdist in `text` from version `old` to `new`.
+
+    A wheel's CPython tag follows `tag` too, since raising the minimum Python renames the wheels
+    the next release builds.
+    """
+    text = text.replace(f"v{old}", f"v{new}")
+    # Every wheel ("optopus-X.Y.Z-cp310-...") and the sdist ("optopus-X.Y.Z.tar.gz").
+    text = re.sub(rf"optopus-{re.escape(old)}(?=[-.])", f"optopus-{new}", text)
+    return re.sub(rf"(optopus-{re.escape(new)}-)cp\d+(?=-abi3-)", rf"\g<1>{tag}", text)
+
+
 def package_version():
     """The [package] version from Cargo.toml, scoped so pyo3's version is safe."""
     text = (ROOT / "Cargo.toml").read_text()
@@ -162,6 +182,7 @@ def set_version(c, version, date=None):
     if old == version:
         print(f"Cargo.toml is already at {version}; run `invoke check-version` to verify the rest.")
         return
+    tag = wheel_tag()
     today = date or dt.date.today().isoformat()
     print(f"{old} -> {version}\n")
 
@@ -189,11 +210,10 @@ def set_version(c, version, date=None):
     for rel in URL_FILES:
         path = ROOT / rel
         before = path.read_text()
-        after = before.replace(f"v{old}", f"v{version}")
-        # Every wheel ("optopus-X.Y.Z-cp39-...") and the sdist ("optopus-X.Y.Z.tar.gz").
-        after = re.sub(rf"optopus-{re.escape(old)}(?=[-.])", f"optopus-{version}", after)
+        after = retarget_urls(before, old, version, tag)
         path.write_text(after)
-        changed = sum(1 for a, b in zip(before.splitlines(), after.splitlines()) if a != b)
+        pairs = zip(before.splitlines(), after.splitlines(), strict=False)
+        changed = sum(1 for a, b in pairs if a != b)
         print(f"  {rel:17} {changed} line(s) retargeted")
 
     print(
@@ -212,7 +232,8 @@ def check_version(c):
     a stale wheel filename in the docs is a 404 rather than a test failure.
     """
     version = package_version()
-    print(f"Cargo.toml [package] version = {version}")
+    tag = wheel_tag()
+    print(f"Cargo.toml [package] version = {version}, wheel tag = {tag}")
     problems = []
 
     headings = re.findall(r"^## +(.+)$", (ROOT / "CHANGELOG.md").read_text(), re.M)
@@ -225,10 +246,16 @@ def check_version(c):
         text = (ROOT / rel).read_text()
         tags = set(re.findall(r"[/@]v(\d+\.\d+\.\d+)", text))
         wheels = set(re.findall(r"optopus-(\d+\.\d+\.\d+)[-.]", text))
-        print(f"{rel:32} tags={sorted(tags) or '-'} wheel filenames={sorted(wheels) or '-'}")
+        cpython = set(re.findall(r"optopus-\d+\.\d+\.\d+-(cp\d+)-abi3-", text))
+        print(
+            f"{rel:32} tags={sorted(tags) or '-'} wheel filenames={sorted(wheels) or '-'} "
+            f"wheel tags={sorted(cpython) or '-'}"
+        )
         for found in sorted(tags | wheels):
             if found != version:
                 problems.append(f"{rel} references {found}, Cargo.toml says {version}")
+        for found in sorted(cpython - {tag}):
+            problems.append(f"{rel} names {found} wheels, Cargo.toml builds {tag}")
 
     if problems:
         print("\nMISMATCHES:")
