@@ -100,7 +100,7 @@ pip install https://github.com/trash-iine/optopus-py/releases/download/v0.1.0/op
 
 For another version, replace `v0.1.0` and the version in the filename with the tag you want.
 The extension targets the stable ABI (abi3), so a single wheel per platform covers
-CPython 3.9+ — no need to match your Python minor version.
+CPython 3.10+ — no need to match your Python minor version.
 
 ### Build from source
 
@@ -118,7 +118,7 @@ pip install git+https://github.com/trash-iine/optopus-py.git@v0.1.0
 ```
 
 This path compiles the extension, so a [Rust toolchain](https://rustup.rs) (rustc >= 1.88)
-is required in addition to Python >= 3.9. pip fetches the vendored `optopus` submodule
+is required in addition to Python >= 3.10. pip fetches the vendored `optopus` submodule
 automatically — no extra steps needed.
 
 ## Quickstart

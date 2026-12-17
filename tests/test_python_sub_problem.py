@@ -54,7 +54,7 @@ class Cut:
         return inner + sum(w for i in range(self.n) for side, w in self.anchors[i] if x[i] != side)
 
     def crossover(self, a, b, rng):
-        return tuple(rng.choice(pair) for pair in zip(a, b))
+        return tuple(rng.choice(pair) for pair in zip(a, b, strict=True))
 
     def extract_sub_problem(self, a, b):
         free = [i for i in range(self.n) if a[i] != b[i]]

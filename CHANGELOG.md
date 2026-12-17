@@ -257,6 +257,9 @@ entries below are breaking; see **Changed** and **Removed**.
 
 ### Removed
 
+- **Python 3.9.** The minimum is now CPython 3.10, and wheels from the next release are tagged
+  `cp310-abi3`. CPython 3.9 reached its end of life in October 2025, and the CI runners no
+  longer ship it (ADR 0013). Upgrade to Python 3.10 or later, or stay on `v0.1.0`.
 - **`TspWithCoordinates`, renamed to `Tsp`.** optopus renamed the problem when it gained
   non-Euclidean distances, and the binding follows without keeping an alias. Rename the call;
   nothing else about the class changed.

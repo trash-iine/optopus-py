@@ -11,7 +11,7 @@ executing in native Rust.
 pip install git+https://github.com/trash-iine/optopus-py.git
 ```
 
-This builds the extension from source, so it needs Python ≥ 3.9 and a
+This builds the extension from source, so it needs Python ≥ 3.10 and a
 [Rust toolchain](https://rustup.rs) (rustc ≥ 1.88). Prebuilt wheels for Linux x86_64 and macOS
 install without Rust; [Installation](installation.md) has their commands, version pins and a
 development setup.

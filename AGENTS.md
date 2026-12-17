@@ -1,6 +1,6 @@
 # Repository Guidelines
 
-optopus-py is the Python binding (PyO3 + maturin, abi3 wheel for CPython 3.9+) of
+optopus-py is the Python binding (PyO3 + maturin, abi3 wheel for CPython 3.10+) of
 [optopus](https://github.com/trash-iine/optopus), a Rust metaheuristics library for combinatorial
 optimization.
 
