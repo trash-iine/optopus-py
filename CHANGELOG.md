@@ -280,6 +280,10 @@ entries below are breaking; see **Changed** and **Removed**.
 
 ### Fixed
 
+- `"Relocate"` and `"Swap"` on a `Vrp` with many vehicles and few busy routes no longer end a
+  `SimulatedAnnealing` run, or another heuristic that draws random moves, with `RuntimeError`
+  for an empty neighborhood: a draw that kept missing the busy routes gave up. Fixed in optopus
+  (`76f181b`).
 - `Qubo.load_file` raises `ValueError` for an entry whose index is above the header's `N`,
   instead of growing the problem to hold it, as `Graph.load_file` does for a vertex. Fixed in
   optopus (`76f181b`).
