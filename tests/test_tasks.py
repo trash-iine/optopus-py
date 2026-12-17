@@ -1,4 +1,4 @@
-"""The ADR helpers in tasks.py."""
+"""The helpers in tasks.py."""
 
 import datetime as dt
 
@@ -42,3 +42,26 @@ def test_the_shipped_template_renders():
     rendered = tasks.render_adr(tasks.ADR_TEMPLATE.read_text(), 1, "T", dt.date(2026, 1, 1))
     assert rendered.startswith("# 0001. T\n")
     assert "$" not in rendered
+
+
+WHEEL = "releases/download/v0.1.0/optopus-0.1.0-cp39-abi3-macosx_11_0_arm64.whl"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (WHEEL, "releases/download/v0.2.0/optopus-0.2.0-cp310-abi3-macosx_11_0_arm64.whl"),
+        ("optopus-0.1.0.tar.gz", "optopus-0.2.0.tar.gz"),
+        (
+            "pip install git+https://x/optopus-py@v0.1.0",
+            "pip install git+https://x/optopus-py@v0.2.0",
+        ),
+        ("optopus-0.0.9-cp39-abi3-x.whl", "optopus-0.0.9-cp39-abi3-x.whl"),
+    ],
+)
+def test_retarget_urls_moves_the_version_and_the_wheel_tag(text, expected):
+    assert tasks.retarget_urls(text, "0.1.0", "0.2.0", "cp310") == expected
+
+
+def test_wheel_tag_reads_the_abi3_feature():
+    assert tasks.wheel_tag() == "cp310"
