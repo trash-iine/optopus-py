@@ -23,14 +23,14 @@ use optopus::problem::{
     BinPacking as OptBinPacking, BinPackingGroupCrossover, BinPackingRelocateNeighbor,
     BinPackingSwapNeighbor, FlowShop as OptFlowShop, FlowShopInsertNeighbor,
     FlowShopOrderCrossover, FlowShopSwapNeighbor, FormulaProblem,
-    GraphColoring as OptGraphColoring, GraphColoringRecolorNeighbor, GraphColoringSwapNeighbor,
-    GraphColoringUniformCrossover, IntChangeNeighbor, IntCrossover, IntReverseNeighbor,
-    IntSwapNeighbor, JobShopPpxCrossover, JobShopRelocateNeighbor, JobShopScheduling as OptJobShop,
-    JobShopSwapNeighbor, MaxCut as OptMaxCut, MaxCutFlipNeighbor, MaxCutSwapNeighbor,
-    MaxCutUniformCrossover, Qap as OptQap, QapOrderCrossover, QapSwapNeighbor, Qubo as OptQubo,
-    QuboFlipNeighbor, QuboSwapNeighbor, QuboUniformCrossover, Sat as OptSat, SatFlipNeighbor,
-    SatSwapNeighbor, SatUniformCrossover, Tsp as OptTsp, TspOrderCrossover, TspRelocateNeighbor,
-    TspTwoOptNeighbor, VertexCover as OptVc, VertexCoverFlipNeighbor, VertexCoverSwapNeighbor,
+    GraphColoring as OptGraphColoring, GraphColoringUniformCrossover, IntChangeNeighbor,
+    IntCrossover, IntReverseNeighbor, IntSwapNeighbor, JobShopPpxCrossover,
+    JobShopRelocateNeighbor, JobShopScheduling as OptJobShop, JobShopSwapNeighbor,
+    MaxCut as OptMaxCut, MaxCutFlipNeighbor, MaxCutSwapNeighbor, MaxCutUniformCrossover,
+    Qap as OptQap, QapOrderCrossover, QapSwapNeighbor, Qubo as OptQubo, QuboFlipNeighbor,
+    QuboSwapNeighbor, QuboUniformCrossover, Sat as OptSat, SatFlipNeighbor, SatSwapNeighbor,
+    SatUniformCrossover, Tsp as OptTsp, TspOrderCrossover, TspRelocateNeighbor, TspTwoOptNeighbor,
+    VertexCover as OptVc, VertexCoverFlipNeighbor, VertexCoverSwapNeighbor,
     VertexCoverUniformCrossover, Vrp as OptVrp, VrpOrderCrossover, VrpRelocateNeighbor,
     VrpSwapNeighbor, VrpTwoOptNeighbor,
 };
@@ -1158,8 +1158,8 @@ fn build_graph_coloring(
         return Ok(built);
     }
     match spec.neighbor.as_str() {
-        "Recolor" => build_generic::<OptGraphColoring, GraphColoringRecolorNeighbor>(spec),
-        "Swap" => build_generic::<OptGraphColoring, GraphColoringSwapNeighbor>(spec),
+        "Recolor" => build_generic::<OptGraphColoring, IntChangeNeighbor<2>>(spec),
+        "Swap" => build_generic::<OptGraphColoring, IntSwapNeighbor<2>>(spec),
         _ => Err(neighbor_error(spec, "GraphColoring", "'Recolor' or 'Swap'")),
     }
 }

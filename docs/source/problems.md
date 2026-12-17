@@ -566,13 +566,13 @@ Color the vertices so that no edge joins two of one color, using as few colors a
 
 | Constructor | Builds |
 |---|---|
-| `GraphColoring.from_edges(edges, num_colors=None)` | the instance over `(u, v, weight)` edges; the weights are ignored |
-| `GraphColoring.from_graph(graph, num_colors=None)` | the instance over a [`Graph`](graphs_and_instances.md#graph) |
-| `GraphColoring.load_file(path, num_colors=None)` | an edge-list file in the format of `MaxCut.load_file`; the weights are ignored |
+| `GraphColoring.from_edges(edges)` | the instance over `(u, v, weight)` edges; the weights are ignored |
+| `GraphColoring.from_graph(graph)` | the instance over a [`Graph`](graphs_and_instances.md#graph) |
+| `GraphColoring.load_file(path)` | an edge-list file in the format of `MaxCut.load_file`; the weights are ignored |
 
 | Method | Returns |
 |---|---|
-| `num_colors()` | the palette size; `None` above makes it `max_degree + 1`, which always admits a proper coloring |
+| `num_colors()` | the palette size, `max_degree + 1`, which always admits a proper coloring |
 | `penalty_weight()` | the penalty per conflicting edge, `num_vertices + 1` |
 | `graph()` | the underlying graph, as a copy |
 | `evaluate_colors(colors)` | a dict with `objective`, `colors_used` and `conflicts` |
@@ -596,14 +596,7 @@ print(gc.evaluate_colors(best.solution))
 A reported value below `penalty_weight()` means the coloring is proper and equals the number of
 colors used. Expect a search to reach a proper coloring quickly and to shed colors slowly:
 emptying a color class takes every vertex in it moving away one at a time, with no reward until
-the last one leaves. To ask whether `k` colors suffice, pass `num_colors=k` and check for zero
-conflicts:
-
-```python
-two = optopus.GraphColoring.from_edges(petersen, num_colors=2)
-best = ts.run(two, runs=3, seed=42).runs[0]
-print(two.evaluate_colors(best.solution)["conflicts"])  # 3 — two colors do not suffice
-```
+the last one leaves.
 
 ### Qap
 
