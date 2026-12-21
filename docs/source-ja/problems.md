@@ -1,5 +1,5 @@
 ---
-source_sha256: 547ce4cd8ee0
+source_sha256: bfd5f7c3428d
 ---
 
 # 組み込みの問題
@@ -569,13 +569,13 @@ service_time = 2.0             # 省略可
 
 | コンストラクタ | 作るもの |
 |---|---|
-| `GraphColoring.from_edges(edges, num_colors=None)` | `(u, v, weight)` の辺からなるインスタンス。重みは無視される |
-| `GraphColoring.from_graph(graph, num_colors=None)` | [`Graph`](graphs_and_instances.md#graph) 上のインスタンス |
-| `GraphColoring.load_file(path, num_colors=None)` | `MaxCut.load_file` と同じ形式の辺リストのファイル。重みは無視される |
+| `GraphColoring.from_edges(edges)` | `(u, v, weight)` の辺からなるインスタンス。重みは無視される |
+| `GraphColoring.from_graph(graph)` | [`Graph`](graphs_and_instances.md#graph) 上のインスタンス |
+| `GraphColoring.load_file(path)` | `MaxCut.load_file` と同じ形式の辺リストのファイル。重みは無視される |
 
 | メソッド | 返すもの |
 |---|---|
-| `num_colors()` | パレットの大きさ。上で `None` なら `max_degree + 1` になり、正しい彩色が必ず存在する |
+| `num_colors()` | パレットの大きさ `max_degree + 1`。正しい彩色が必ず存在する |
 | `penalty_weight()` | 衝突する辺 1 本あたりのペナルティ、`num_vertices + 1` |
 | `graph()` | 元になるグラフのコピー |
 | `evaluate_colors(colors)` | `objective`、`colors_used`、`conflicts` を持つ辞書 |
@@ -599,13 +599,6 @@ print(gc.evaluate_colors(best.solution))
 報告された値が `penalty_weight()` より小さければ彩色は正しく、その値は使った色の数に等しくなります。
 探索はすぐに正しい彩色に達しますが、色を減らすのは遅いと考えてください。ある色のクラスを空にするには
 その色の頂点を 1 つずつすべて移す必要があり、最後の 1 つが抜けるまで何の得にもならないからです。
-`k` 色で足りるかを調べるには、`num_colors=k` を渡して衝突が 0 になるか確認します。
-
-```python
-two = optopus.GraphColoring.from_edges(petersen, num_colors=2)
-best = ts.run(two, runs=3, seed=42).runs[0]
-print(two.evaluate_colors(best.solution)["conflicts"])  # 3 — 2 色では足りない
-```
 
 ### Qap
 

@@ -6,6 +6,7 @@ iteration budget regardless of seed.
 
 import importlib.metadata
 import inspect
+import math
 
 import pytest
 
@@ -298,6 +299,22 @@ def test_vrp_two_opt_reorders_a_single_route():
     vrp = single_route_vrp()
     report = optopus.LocalSearch("TwoOpt", stop(2_000)).run(vrp, runs=4, seed=42)
     assert abs(report.best_objective - VRP_SINGLE_ROUTE_OPTIMUM) < 1e-9
+
+
+# Relocate merges the two routes into the one tour 0-1-2-4-3-0. Swap keeps two customers on each
+# route, and the routes 0-1-2-0 and 0-3-4-0 already cost 4 each.
+@pytest.mark.parametrize(
+    ("neighbor", "optimum"), [("Relocate", 4.0 + 2.0 * math.sqrt(2.0)), ("Swap", 8.0)]
+)
+def test_vrp_random_moves_on_a_sparse_fleet(neighbor, optimum):
+    # Two busy routes among forty vehicles: nearly every random pick of two routes misses
+    # them, and a draw that gave up used to end the run as an empty neighborhood.
+    coords = [(0.0, 0.0), (1.0, 0.0), (2.0, 0.0), (0.0, 1.0), (0.0, 2.0)]
+    vrp = optopus.Vrp.from_coordinates(coords, [0, 1, 1, 1, 1], capacity=4, num_vehicles=40)
+    routes = [[1, 2], [3, 4]] + [[] for _ in range(38)]
+    sa = optopus.SimulatedAnnealing(neighbor, 10.0, 0.99, stop(2_000))
+    report = sa.run(vrp, runs=3, seed=1, initial_solution=routes)
+    assert report.best_objective == pytest.approx(optimum)
 
 
 def test_vrp_rejects_unknown_neighbor():
@@ -772,10 +789,9 @@ def test_graph_coloring_tabu_search(neighbor):
     assert len(report.runs[0].solution) == 5
 
 
-def test_graph_coloring_derives_and_overrides_the_palette():
+def test_graph_coloring_derives_the_palette():
     # A 5-cycle is 2-regular, so max_degree + 1 is 3.
     assert optopus.GraphColoring.from_edges(CYCLE5).num_colors() == 3
-    assert optopus.GraphColoring.from_edges(CYCLE5, num_colors=5).num_colors() == 5
     assert optopus.GraphColoring.from_graph(optopus.Graph.from_edges(CYCLE5)).num_colors() == 3
 
 
@@ -938,10 +954,6 @@ def test_same_seed_reproduces_report():
                 constraints=[([([0, 3], 1.0)], "Clamp", (0.0, 1.0), 1.0)],
             ),
             id="formula-clamp-out-of-range",
-        ),
-        pytest.param(
-            lambda: optopus.GraphColoring.from_edges(TRIANGLE, num_colors=0),
-            id="graph-coloring-no-colors",
         ),
         pytest.param(lambda: optopus.Sat.from_clauses(2, [[1, 3]]), id="sat-literal-too-large"),
         pytest.param(lambda: optopus.Sat.from_clauses(2, [[-3]]), id="sat-negated-too-large"),
